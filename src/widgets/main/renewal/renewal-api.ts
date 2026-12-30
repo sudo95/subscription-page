@@ -10,7 +10,13 @@ export interface IRenewalOption {
     discount_percent: number
     full_amount: string
     months: number
-    trial_discount_percent: number
+}
+
+// Личная скидка, уже в ценах: «скидка 30% на следующую оплату, до 5 января».
+export interface IDiscount {
+    // Включено автопродление, а оно спишет обычную цену.
+    manual_only: boolean
+    text: string
 }
 
 export interface IUnbindDevice {
@@ -20,13 +26,23 @@ export interface IUnbindDevice {
     platform: null | string
 }
 
+// Чем повторим автосписание, если на карте не хватит денег на месяц.
+export interface IRetry {
+    amount: string
+    days: number
+}
+
 export interface IRenewalOptions {
     data: IRenewalOption[]
     meta: {
         devices: number
+        // Нет у старого бэкенда.
+        discount?: IDiscount | null
         key_off: boolean
         max_devices: number
         min_devices: number
+        // Нет у старого бэкенда.
+        retries?: IRetry[]
         unbind: IUnbindDevice[]
     }
 }

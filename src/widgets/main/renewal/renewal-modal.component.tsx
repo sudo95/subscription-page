@@ -29,7 +29,14 @@ import { ReactNode, useEffect, useRef, useState } from 'react'
 import { useAppConfig } from '@entities/app-config-store'
 import { useSubscription } from '@entities/subscription-info-store'
 
-import { devices as devicesText, money, months as monthsText, moscowDate, saving } from './format'
+import {
+    devices as devicesText,
+    money,
+    months as monthsText,
+    moscowDate,
+    retries as retriesText,
+    saving
+} from './format'
 import {
     createPayment,
     getRenewalOptions,
@@ -176,7 +183,6 @@ const RenewalBody = () => {
 
     const meta = options?.meta
     const selected = options?.data.find((option) => option.months === selectedMonths)
-    const trialDiscount = options?.data[0]?.trial_discount_percent ?? 0
     // Цены ещё за прошлое число устройств — платить по ним нельзя.
     const stale = loading || devices !== meta?.devices
 
@@ -261,7 +267,7 @@ const RenewalBody = () => {
             <Stack gap={6} mx="sm" opacity={stale ? 0.5 : 1}>
                 {options.data.map((option) => {
                     const isSelected = option.months === selectedMonths
-                    const saved = saving(option)
+                    const saved = saving(option, options.data[0])
                     return (
                         <UnstyledButton
                             disabled={stale}
@@ -296,7 +302,11 @@ const RenewalBody = () => {
                                             </Text>
                                         )}
                                     </Stack>
-                                    <Stack align="flex-end" gap={0}>
+                                    <Stack
+                                        align="flex-end"
+                                        gap={0}
+                                        style={{ flexShrink: 0, whiteSpace: 'nowrap' }}
+                                    >
                                         <Text fw={700}>{money(option.amount)}</Text>
                                         {saved > 0 && (
                                             <Text c="teal.4" fw={500} size="xs">
@@ -320,9 +330,11 @@ const RenewalBody = () => {
 
             {error && <ErrorNotice>{error}</ErrorNotice>}
 
-            {trialDiscount > 0 && (
+            {meta.discount && (
                 <Notice color="teal" icon={<IconGift size={18} />}>
-                    Для вас скидка {trialDiscount}% на первую оплату — цены выше уже с ней.
+                    Для вас {meta.discount.text}. Цены выше уже с ней.
+                    {meta.discount.manual_only &&
+                        ' Автопродление спишет обычную цену: чтобы получить скидку, оплатите сами.'}
                 </Notice>
             )}
 
@@ -342,7 +354,11 @@ const RenewalBody = () => {
             <Checkbox
                 checked={saveCard}
                 color="cyan"
-                description="За 2 дня до конца подписки спишем оплату за месяц. Выключить можно в любой момент в боте."
+                description={`За 2 дня до конца подписки спишем оплату за месяц.${
+                    meta.retries?.length
+                        ? ` Если на карте не хватит денег, спишем меньше: ${retriesText(meta.retries)}.`
+                        : ''
+                } Выключить можно в любой момент в боте.`}
                 disabled={paying}
                 label="Сохранить карту для автопродления"
                 // Чуть правее края кнопки — не в одну линию с ней.
