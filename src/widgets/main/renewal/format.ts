@@ -8,16 +8,20 @@ export function plural(n: number, one: string, few: string, many: string): strin
     return many
 }
 
-// Сколько рублей экономит срок против помесячной оплаты (month — вариант «1
-// месяц») — как в боте: личную скидку, если она и на месяц, не считаем, о ней
-// отдельная строка; вниз до рубля, чтобы не обещать больше, чем есть.
-export function saving(
-    option: { amount: string; months: number },
-    month: { amount: string; months: number }
-): number {
+// Вся скидка от обычной цены, как в боте: за срок и личная вместе. Рубли и
+// проценты вниз до целого, чтобы не обещать больше, чем есть.
+export function saving(option: { amount: string; full_amount: string }): {
+    percent: number
+    rubles: number
+} {
     const kopecks = (amount: string) => Math.round(Number(amount) * 100)
-    const monthly = (kopecks(month.amount) / month.months) * option.months
-    return Math.floor((monthly - kopecks(option.amount)) / 100 + 1e-9)
+    const full = kopecks(option.full_amount)
+    const saved = full - kopecks(option.amount)
+    return {
+        // +0,01: цены обрезаны до копеек, и ровные 10% бывают 9,998%.
+        percent: Math.floor((saved / full) * 100 + 0.01),
+        rubles: Math.floor(saved / 100)
+    }
 }
 
 // «70 ₽ за 14 дней или 35 ₽ за 7 дней» — чем заменим месяц, если на карте не хватит денег.

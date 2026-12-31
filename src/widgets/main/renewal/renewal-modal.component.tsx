@@ -267,7 +267,7 @@ const RenewalBody = () => {
             <Stack gap={6} mx="sm" opacity={stale ? 0.5 : 1}>
                 {options.data.map((option) => {
                     const isSelected = option.months === selectedMonths
-                    const saved = saving(option, options.data[0])
+                    const saved = saving(option)
                     return (
                         <UnstyledButton
                             disabled={stale}
@@ -290,9 +290,9 @@ const RenewalBody = () => {
                                     <Stack gap={0}>
                                         <Group gap={6}>
                                             <Text fw={600}>{monthsText(option.months)}</Text>
-                                            {option.discount_percent > 0 && (
+                                            {saved.rubles > 0 && (
                                                 <Badge color="teal" size="sm" variant="light">
-                                                    −{option.discount_percent}%
+                                                    −{saved.percent}%
                                                 </Badge>
                                             )}
                                         </Group>
@@ -308,9 +308,9 @@ const RenewalBody = () => {
                                         style={{ flexShrink: 0, whiteSpace: 'nowrap' }}
                                     >
                                         <Text fw={700}>{money(option.amount)}</Text>
-                                        {saved > 0 && (
+                                        {saved.rubles > 0 && (
                                             <Text c="teal.4" fw={500} size="xs">
-                                                выгода {money(String(saved))}
+                                                выгода {money(String(saved.rubles))}
                                             </Text>
                                         )}
                                     </Stack>
